@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #15803d;
+      --accent-dark: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 96px; -webkit-font-smoothing: antialiased; }
+    .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 16px 14px; position: sticky; top: 0; z-index: 10; }
+    .inner { max-width: 520px; margin: 0 auto; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .status { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); background: #dcfce7; padding: 3px 8px; border-radius: 4px; }
+    .area { font-size: 0.78rem; color: var(--muted); }
+    h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); margin-top: 4px; }
+    .tagline { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .search { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 0.9rem; color: var(--ink); outline: none; }
+    .search:focus { border-color: var(--ink); background: #fff; }
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; max-width: 520px; margin: 0 auto; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill { border: 1px solid var(--border); background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .list { max-width: 520px; margin: 8px auto 0; padding: 0 16px; }
+    .item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .veg-icon { width: 14px; height: 14px; border: 1.5px solid #16a34a; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 5px; }
+    .veg-icon span { width: 7px; height: 7px; background: #16a34a; border-radius: 50%; }
+    .nonveg { border-color: #b91c1c; }
+    .nonveg span { background: #b91c1c; }
+    .name { font-size: 0.98rem; font-weight: 700; line-height: 1.3; }
+    .price { font-size: 0.92rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
+    .desc { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .ctrl { flex-shrink: 0; margin-top: 6px; }
+    .add-btn { background: #fff; color: var(--accent); border: 1px solid #bbf7d0; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; background: #f0fdf4; }
+    .stepper button { background: transparent; border: none; color: var(--accent); font-weight: 800; font-size: 1rem; width: 28px; height: 30px; cursor: pointer; }
+    .stepper span { font-size: 0.88rem; font-weight: 700; padding: 0 6px; color: var(--accent-dark); }
+    .cart-wrap { position: fixed; bottom: 14px; left: 16px; right: 16px; max-width: 488px; margin: 0 auto; z-index: 20; }
+    .cart-bar { background: var(--accent); color: #fff; padding: 13px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 24px rgba(21,128,61,0.28); cursor: pointer; }
+    .cart-bar.empty { background: var(--ink); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .cart-left { font-size: 0.85rem; font-weight: 600; }
+    .cart-left strong { display: block; font-size: 1rem; font-weight: 800; }
+    .cart-cta { font-weight: 700; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="inner">
+      <div class="meta-row">
+        <span class="status">Direct Order • Zero Extra Fees</span>
+        <span class="area" id="shopArea">Mysuru</span>
+      </div>
+      <h1 id="shopName">Menu</h1>
+      <div class="tagline" id="shopSub">Tap items below to send your order on WhatsApp</div>
+      <input class="search" id="searchBox" type="text" placeholder="Search dishes..." oninput="render()" />
+    </div>
+  </div>
+
+  <div class="pills" id="catPills"></div>
+  <div class="list" id="menuList"></div>
+
+  <div class="cart-wrap">
+    <div class="cart-bar empty" id="cartBar" onclick="sendOrder()">
+      <div class="cart-left" id="cartSummary">No items selected yet</div>
+      <div class="cart-cta" id="cartAction">Chat on WhatsApp →</div>
+    </div>
+  </div>
+
+  <script>
+    const shops = {
+      "1": {
+        name: "Zwarma Shawarma Cafe",
+        area: "Siddhartha Layout",
+        sub: "18+ Varieties of Shawarma, Grills & Rolls",
+        phone: "919620583880",
+        items: [
+          { cat: "Shawarma", veg: false, name: "Peri Peri Chicken Shawarma", price: 120, desc: "House peri-peri glaze, garlic toum & pickled veggies in kuboos" },
+          { cat: "Shawarma", veg: false, name: "Pizza Shawarma", price: 150, desc: "Roasted chicken topped with melted mozzarella and Italian herbs" },
+          { cat: "Shawarma", veg: false, name: "Classic Rumali Roll", price: 130, desc: "Double-stuffed rotisserie chicken wrapped in soft rumali roti" },
+          { cat: "Grill & BBQ", veg: false, name: "Pepper BBQ Chicken", price: 180, desc: "Char-grilled chicken tossed in crushed black pepper marinade" },
+          { cat: "Grill & BBQ", veg: false, name: "Grilled Chicken (Half)", price: 220, desc: "Served hot with mint chutney, garlic mayo & kuboos" }
+        ]
+      },
+      "2": {
+        name: "Shawarma Point",
+        area: "Bogadi 2nd Stage",
+        sub: "Fresh Evening Rotisserie & Flame Grills",
+        phone: "919066157792",
+        items: [
+          { cat: "Shawarma", veg: false, name: "Classic Chicken Shawarma", price: 100, desc: "Slow-roasted chicken shavings with creamy garlic sauce" },
+          { cat: "Shawarma", veg: false, name: "Spicy Mexican Shawarma", price: 120, desc: "Chipotle dressing, jalapenos & crisp lettuce" },
+          { cat: "Platters", veg: false, name: "Special Plate Shawarma", price: 150, desc: "Generous open-plate portion with 2 kuboos, salad & dips" },
+          { cat: "Grill", veg: false, name: "Alfaham / Grill Chicken (Half)", price: 210, desc: "Charcoal-finished spiced chicken served with kuboos" }
+        ]
+      },
+      "3": {
+        name: "Gaalav's Kitchens",
+        area: "Hebbal Industrial Area",
+        sub: "Fresh Homestyle Meals, Combos & Snacks",
+        phone: "918971692002",
+        items: [
+          { cat: "Meals", veg: true, name: "Executive Veg Lunch Combo", price: 140, desc: "3 phulkas, seasonal sabzi, dal fry, jeera rice & curd" },
+          { cat: "Meals", veg: true, name: "Special Dinner Thali", price: 160, desc: "Complete homestyle dinner box prepared fresh to order" },
+          { cat: "Snacks", veg: true, name: "Evening Small Plates Box", price: 90, desc: "Hot savory snacks packed with green chutney" },
+          { cat: "Specials", veg: true, name: "Today's Kitchen Special", price: 150, desc: "Chef's daily batch special — tap to confirm availability" }
+        ]
+      },
+      "4": {
+        name: "Danish Cloud Kitchen",
+        area: "Sharadadevi Nagar",
+        sub: "Open Till 3:00 AM • Direct Late-Night Delivery",
+        phone: "916204942810",
+        items: [
+          { cat: "Mains", veg: false, name: "Late-Night Chicken Biryani Box", price: 160, desc: "Fragrant dum biryani packed with raita and salan" },
+          { cat: "Mains", veg: false, name: "Chicken Fried Rice & Chilli Combo", price: 150, desc: "Wok-tossed street-style rice with spicy chicken gravy" },
+          { cat: "Rolls", veg: false, name: "Double Egg Chicken Roll", price: 130, desc: "Flaky paratha stuffed with spiced chicken & onions" },
+          { cat: "Quick Bites", veg: true, name: "Midnight Masala Maggi", price: 80, desc: "Hot butter-tossed vegetable masala noodles" }
+        ]
+      }
+    };
+
+    const id = new URLSearchParams(window.location.search).get("s") || "1";
+    const shop = shops[id] || shops["1"];
+    const cart = {};
+    let activeCat = "All";
+
+    document.title = shop.name + " • Digital Menu";
+    document.getElementById("shopName").textContent = shop.name;
+    document.getElementById("shopArea").textContent = shop.area;
+    document.getElementById("shopSub").textContent = shop.sub;
+
+    const cats = ["All", ...new Set(shop.items.map(i => i.cat))];
+    function renderPills() {
+      document.getElementById("catPills").innerHTML = cats.map(c =>
+        `<button class="pill ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c) { activeCat = c; renderPills(); render(); }
+
+    function render() {
+      const q = document.getElementById("searchBox").value.toLowerCase();
+      const list = document.getElementById("menuList");
+      list.innerHTML = "";
+      shop.items.forEach((item, idx) => {
+        if (activeCat !== "All" && item.cat !== activeCat) return;
+        if (q && !item.name.toLowerCase().includes(q) && !item.desc.toLowerCase().includes(q)) return;
+        const qty = cart[idx] || 0;
+        list.innerHTML += `
+          <div class="item">
+            <div>
+              <div class="veg-icon ${item.veg ? '' : 'nonveg'}"><span></span></div>
+              <div class="name">${item.name}</div>
+              <div class="price">₹${item.price}</div>
+              <div class="desc">${item.desc}</div>
+            </div>
+            <div class="ctrl">
+              ${qty === 0
+                ? `<button class="add-btn" onclick="upd(${idx},1)">ADD</button>`
+                : `<div class="stepper"><button onclick="upd(${idx},-1)">−</button><span>${qty}</span><button onclick="upd(${idx},1)">+</button></div>`}
+            </div>
+          </div>`;
+      });
+      updateBar();
+    }
+
+    function upd(idx, d) {
+      cart[idx] = Math.max(0, (cart[idx] || 0) + d);
+      render();
+    }
+
+    function updateBar() {
+      let count = 0, total = 0;
+      shop.items.forEach((it, idx) => { if (cart[idx]) { count += cart[idx]; total += cart[idx] * it.price; } });
+      const bar = document.getElementById("cartBar");
+      if (count === 0) {
+        bar.classList.add("empty");
+        document.getElementById("cartSummary").textContent = "Tap ADD on items to test order";
+        document.getElementById("cartAction").textContent = "WhatsApp →";
+      } else {
+        bar.classList.remove("empty");
+        document.getElementById("cartSummary").innerHTML = `${count} item${count > 1 ? 's' : ''} selected <strong>₹${total}</strong>`;
+        document.getElementById("cartAction").textContent = "Order on WhatsApp →";
+      }
+    }
+
+    function sendOrder() {
+      let lines = [], total = 0;
+      shop.items.forEach((it, idx) => {
+        if (cart[idx]) { lines.push(`• ${it.name} x${cart[idx]} — ₹${it.price * cart[idx]}`); total += it.price * cart[idx]; }
+      });
+      const text = lines.length
+        ? `Hi ${shop.name}, I'd like to order:\n\n${lines.join("\n")}\n\nTotal: ₹${total}`
+        : `Hi ${shop.name}, checking your digital menu!`;
+      window.open(`https://wa.me/${shop.phone}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    renderPills();
+    render();
+  </script>
+</body>
+</html>
