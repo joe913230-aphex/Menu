@@ -5,15 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Menu</title>
   <style>
-    :root {
-      --bg: #faf9f6;
-      --surface: #ffffff;
-      --ink: #18181b;
-      --muted: #71717a;
-      --border: #e4e4e7;
-      --accent: #15803d;
-      --accent-dark: #166534;
-    }
+    :root { --bg: #faf9f6; --surface: #ffffff; --ink: #18181b; --muted: #71717a; --border: #e4e4e7; --accent: #15803d; --accent-dark: #166534; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
     body { background: var(--bg); color: var(--ink); padding-bottom: 96px; -webkit-font-smoothing: antialiased; }
     .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 16px 14px; position: sticky; top: 0; z-index: 10; }
@@ -39,7 +31,7 @@
     .price { font-size: 0.92rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
     .desc { font-size: 0.8rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
     .ctrl { flex-shrink: 0; margin-top: 6px; }
-    .add-btn { background: #fff; color: var(--accent); border: 1px solid #bbf7d0; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .add-btn { background: #fff; color: var(--accent); border: 1px solid #bbf7d0; padding: 7px 18px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .stepper { display: inline-flex; align-items: center; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; background: #f0fdf4; }
     .stepper button { background: transparent; border: none; color: var(--accent); font-weight: 800; font-size: 1rem; width: 28px; height: 30px; cursor: pointer; }
     .stepper span { font-size: 0.88rem; font-weight: 700; padding: 0 6px; color: var(--accent-dark); }
@@ -63,88 +55,82 @@
       <input class="search" id="searchBox" type="text" placeholder="Search dishes..." oninput="render()" />
     </div>
   </div>
-
   <div class="pills" id="catPills"></div>
   <div class="list" id="menuList"></div>
-
   <div class="cart-wrap">
     <div class="cart-bar empty" id="cartBar" onclick="sendOrder()">
       <div class="cart-left" id="cartSummary">No items selected yet</div>
       <div class="cart-cta" id="cartAction">Chat on WhatsApp →</div>
     </div>
   </div>
-
   <script>
     const shops = {
-      "1": {
-        name: "Zwarma Shawarma Cafe",
-        area: "Siddhartha Layout",
-        sub: "18+ Varieties of Shawarma, Grills & Rolls",
-        phone: "919620583880",
-        items: [
-          { cat: "Shawarma", veg: false, name: "Peri Peri Chicken Shawarma", price: 120, desc: "House peri-peri glaze, garlic toum & pickled veggies in kuboos" },
-          { cat: "Shawarma", veg: false, name: "Pizza Shawarma", price: 150, desc: "Roasted chicken topped with melted mozzarella and Italian herbs" },
-          { cat: "Shawarma", veg: false, name: "Classic Rumali Roll", price: 130, desc: "Double-stuffed rotisserie chicken wrapped in soft rumali roti" },
-          { cat: "Grill & BBQ", veg: false, name: "Pepper BBQ Chicken", price: 180, desc: "Char-grilled chicken tossed in crushed black pepper marinade" },
-          { cat: "Grill & BBQ", veg: false, name: "Grilled Chicken (Half)", price: 220, desc: "Served hot with mint chutney, garlic mayo & kuboos" }
-        ]
-      },
-      "2": {
-        name: "Shawarma Point",
-        area: "Bogadi 2nd Stage",
-        sub: "Fresh Evening Rotisserie & Flame Grills",
-        phone: "919066157792",
-        items: [
-          { cat: "Shawarma", veg: false, name: "Classic Chicken Shawarma", price: 100, desc: "Slow-roasted chicken shavings with creamy garlic sauce" },
-          { cat: "Shawarma", veg: false, name: "Spicy Mexican Shawarma", price: 120, desc: "Chipotle dressing, jalapenos & crisp lettuce" },
-          { cat: "Platters", veg: false, name: "Special Plate Shawarma", price: 150, desc: "Generous open-plate portion with 2 kuboos, salad & dips" },
-          { cat: "Grill", veg: false, name: "Alfaham / Grill Chicken (Half)", price: 210, desc: "Charcoal-finished spiced chicken served with kuboos" }
-        ]
-      },
-      "3": {
-        name: "Gaalav's Kitchens",
-        area: "Hebbal Industrial Area",
-        sub: "Fresh Homestyle Meals, Combos & Snacks",
-        phone: "918971692002",
-        items: [
-          { cat: "Meals", veg: true, name: "Executive Veg Lunch Combo", price: 140, desc: "3 phulkas, seasonal sabzi, dal fry, jeera rice & curd" },
-          { cat: "Meals", veg: true, name: "Special Dinner Thali", price: 160, desc: "Complete homestyle dinner box prepared fresh to order" },
-          { cat: "Snacks", veg: true, name: "Evening Small Plates Box", price: 90, desc: "Hot savory snacks packed with green chutney" },
-          { cat: "Specials", veg: true, name: "Today's Kitchen Special", price: 150, desc: "Chef's daily batch special — tap to confirm availability" }
-        ]
-      },
-      "4": {
-        name: "Danish Cloud Kitchen",
-        area: "Sharadadevi Nagar",
-        sub: "Open Till 3:00 AM • Direct Late-Night Delivery",
-        phone: "916204942810",
-        items: [
-          { cat: "Mains", veg: false, name: "Late-Night Chicken Biryani Box", price: 160, desc: "Fragrant dum biryani packed with raita and salan" },
-          { cat: "Mains", veg: false, name: "Chicken Fried Rice & Chilli Combo", price: 150, desc: "Wok-tossed street-style rice with spicy chicken gravy" },
-          { cat: "Rolls", veg: false, name: "Double Egg Chicken Roll", price: 130, desc: "Flaky paratha stuffed with spiced chicken & onions" },
-          { cat: "Quick Bites", veg: true, name: "Midnight Masala Maggi", price: 80, desc: "Hot butter-tossed vegetable masala noodles" }
-        ]
-      }
+      "1": { name: "Zwarma Shawarma Cafe", area: "Siddhartha Layout", sub: "18+ Varieties of Shawarma, Grills & Rolls", phone: "919620583880", items: [
+        { cat: "Shawarma", veg: false, name: "Peri Peri Chicken Shawarma", price: 120, desc: "House peri-peri glaze, garlic toum & pickled veggies in kuboos" },
+        { cat: "Shawarma", veg: false, name: "Pizza Shawarma", price: 150, desc: "Roasted chicken topped with melted mozzarella and Italian herbs" },
+        { cat: "Shawarma", veg: false, name: "Classic Rumali Roll", price: 130, desc: "Double-stuffed rotisserie chicken wrapped in soft rumali roti" },
+        { cat: "Grill & BBQ", veg: false, name: "Pepper BBQ Chicken", price: 180, desc: "Char-grilled chicken tossed in crushed black pepper marinade" },
+        { cat: "Grill & BBQ", veg: false, name: "Grilled Chicken (Half)", price: 220, desc: "Served hot with mint chutney, garlic mayo & kuboos" }
+      ]},
+      "2": { name: "Shawarma Point", area: "Bogadi 2nd Stage", sub: "Fresh Evening Rotisserie & Flame Grills", phone: "919066157792", items: [
+        { cat: "Shawarma", veg: false, name: "Classic Chicken Shawarma", price: 100, desc: "Slow-roasted chicken shavings with creamy garlic sauce" },
+        { cat: "Shawarma", veg: false, name: "Spicy Mexican Shawarma", price: 120, desc: "Chipotle dressing, jalapenos & crisp lettuce" },
+        { cat: "Platters", veg: false, name: "Special Plate Shawarma", price: 150, desc: "Generous open-plate portion with 2 kuboos, salad & dips" },
+        { cat: "Grill", veg: false, name: "Alfaham / Grill Chicken (Half)", price: 210, desc: "Charcoal-finished spiced chicken served with kuboos" }
+      ]},
+      "3": { name: "Gaalav's Kitchens", area: "Hebbal Industrial Area", sub: "Fresh Homestyle Meals, Combos & Snacks", phone: "918971692002", items: [
+        { cat: "Meals", veg: true, name: "Executive Veg Lunch Combo", price: 140, desc: "3 phulkas, seasonal sabzi, dal fry, jeera rice & curd" },
+        { cat: "Meals", veg: true, name: "Special Dinner Thali", price: 160, desc: "Complete homestyle dinner box prepared fresh to order" },
+        { cat: "Snacks", veg: true, name: "Evening Small Plates Box", price: 90, desc: "Hot savory snacks packed with green chutney" },
+        { cat: "Specials", veg: true, name: "Today's Kitchen Special", price: 150, desc: "Chef's daily batch special — tap to confirm availability" }
+      ]},
+      "4": { name: "Danish Cloud Kitchen", area: "Sharadadevi Nagar", sub: "Open Till 3:00 AM • Direct Late-Night Delivery", phone: "916204942810", items: [
+        { cat: "Mains", veg: false, name: "Late-Night Chicken Biryani Box", price: 160, desc: "Fragrant dum biryani packed with raita and salan" },
+        { cat: "Mains", veg: false, name: "Chicken Fried Rice & Chilli Combo", price: 150, desc: "Wok-tossed street-style rice with spicy chicken gravy" },
+        { cat: "Rolls", veg: false, name: "Double Egg Chicken Roll", price: 130, desc: "Flaky paratha stuffed with spiced chicken & onions" },
+        { cat: "Quick Bites", veg: true, name: "Midnight Masala Maggi", price: 80, desc: "Hot butter-tossed vegetable masala noodles" }
+      ]},
+      "5": { name: "V Bites Mysuru", area: "Vijayanagar 2nd Stage", sub: "Quick Bites, Shawarma & Evening Takeout", phone: "919611720228", items: [
+        { cat: "Shawarma", veg: false, name: "Classic Chicken Shawarma", price: 100, desc: "Freshly carved rotisserie chicken with garlic mayo" },
+        { cat: "Shawarma", veg: false, name: "Special Cheese Shawarma", price: 130, desc: "Loaded with melted cheese and signature house sauce" },
+        { cat: "Snacks", veg: false, name: "Crispy Chicken Bites", price: 120, desc: "Golden-fried bite-sized chicken with spicy dip" },
+        { cat: "Snacks", veg: true, name: "Peri Peri French Fries", price: 80, desc: "Crisp salted fries tossed in peri-peri seasoning" }
+      ]},
+      "6": { name: "Rollify Cafe", area: "Vijayanagara • Kumbarakoppal", sub: "Signature Rolls, Quick Bites & Shakes", phone: "919980833730", items: [
+        { cat: "Rolls", veg: false, name: "Signature Chicken Tikka Roll", price: 130, desc: "Char-grilled tikka wrapped in flaky paratha with mint chutney" },
+        { cat: "Rolls", veg: true, name: "Paneer Bhuna Kathi Roll", price: 120, desc: "Spiced cottage cheese, pickled onions & tangy sauce" },
+        { cat: "Quick Bites", veg: true, name: "Loaded Cheese Nachos", price: 110, desc: "Tortilla chips topped with warm cheese sauce & salsa" },
+        { cat: "Drinks", veg: true, name: "Classic Cold Coffee", price: 90, desc: "Chilled blended coffee topped with chocolate drizzle" }
+      ]},
+      "7": { name: "The Kathi Roll Factory", area: "Kalidasa Rd • Vani Vilas Mohalla", sub: "Authentic Kathi Rolls & Street Specials", phone: "919157978797", items: [
+        { cat: "Non-Veg Rolls", veg: false, name: "Double Chicken Double Egg Roll", price: 150, desc: "Hearty street-style Kolkata roll with onions & lime" },
+        { cat: "Non-Veg Rolls", veg: false, name: "Chicken Malai Tikka Roll", price: 140, desc: "Creamy marinated chicken rolled in soft laccha paratha" },
+        { cat: "Veg Rolls", veg: true, name: "Aloo Achari Masala Roll", price: 90, desc: "Tangy spiced potato filling with fresh salad" },
+        { cat: "Veg Rolls", veg: true, name: "Chilli Paneer Roll", price: 120, desc: "Wok-tossed paneer in spicy Indo-Chinese glaze" }
+      ]},
+      "8": { name: "Swamy's Shawarma", area: "KRS Main Road", sub: "Fresh Evening Shawarma & Takeout", phone: "919538123759", items: [
+        { cat: "Shawarma", veg: false, name: "Regular Chicken Shawarma", price: 90, desc: "Juicy spiced chicken with garlic paste in warm kuboos" },
+        { cat: "Shawarma", veg: false, name: "Full Meat Shawarma", price: 130, desc: "Extra chicken filling with minimal veggies & creamy dip" },
+        { cat: "Shawarma", veg: false, name: "Rumali Chicken Shawarma", price: 110, desc: "Wrapped in thin, soft rumali roti" }
+      ]},
+      "9": { name: "Siri Fast Food & Chats", area: "Koorgalli • Hutagalli", sub: "Evening Chats, Noodles & Fast Food", phone: "919110484552", items: [
+        { cat: "Chats", veg: true, name: "Special Masala Puri", price: 50, desc: "Hot spiced peas gravy over crushed puris with sev & onions" },
+        { cat: "Chats", veg: true, name: "Dahi Puri / Sev Puri", price: 60, desc: "Crisp puris topped with sweet-tangy chutneys & curd" },
+        { cat: "Fast Food", veg: true, name: "Gobi Manchurian", price: 80, desc: "Crispy cauliflower florets tossed in tangy Manchurian sauce" },
+        { cat: "Fast Food", veg: true, name: "Veg Fried Rice / Noodles", price: 90, desc: "Hot street-style wok-tossed rice or hakka noodles" }
+      ]}
     };
-
     const id = new URLSearchParams(window.location.search).get("s") || "1";
     const shop = shops[id] || shops["1"];
     const cart = {};
     let activeCat = "All";
-
     document.title = shop.name + " • Digital Menu";
     document.getElementById("shopName").textContent = shop.name;
     document.getElementById("shopArea").textContent = shop.area;
     document.getElementById("shopSub").textContent = shop.sub;
-
     const cats = ["All", ...new Set(shop.items.map(i => i.cat))];
-    function renderPills() {
-      document.getElementById("catPills").innerHTML = cats.map(c =>
-        `<button class="pill ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join("");
-    }
+    function renderPills() { document.getElementById("catPills").innerHTML = cats.map(c => `<button class="pill ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join(""); }
     function setCat(c) { activeCat = c; renderPills(); render(); }
-
     function render() {
       const q = document.getElementById("searchBox").value.toLowerCase();
       const list = document.getElementById("menuList");
@@ -153,29 +139,11 @@
         if (activeCat !== "All" && item.cat !== activeCat) return;
         if (q && !item.name.toLowerCase().includes(q) && !item.desc.toLowerCase().includes(q)) return;
         const qty = cart[idx] || 0;
-        list.innerHTML += `
-          <div class="item">
-            <div>
-              <div class="veg-icon ${item.veg ? '' : 'nonveg'}"><span></span></div>
-              <div class="name">${item.name}</div>
-              <div class="price">₹${item.price}</div>
-              <div class="desc">${item.desc}</div>
-            </div>
-            <div class="ctrl">
-              ${qty === 0
-                ? `<button class="add-btn" onclick="upd(${idx},1)">ADD</button>`
-                : `<div class="stepper"><button onclick="upd(${idx},-1)">−</button><span>${qty}</span><button onclick="upd(${idx},1)">+</button></div>`}
-            </div>
-          </div>`;
+        list.innerHTML += `<div class="item"><div><div class="veg-icon ${item.veg ? '' : 'nonveg'}"><span></span></div><div class="name">${item.name}</div><div class="price">₹${item.price}</div><div class="desc">${item.desc}</div></div><div class="ctrl">${qty === 0 ? `<button class="add-btn" onclick="upd(${idx},1)">ADD</button>` : `<div class="stepper"><button onclick="upd(${idx},-1)">−</button><span>${qty}</span><button onclick="upd(${idx},1)">+</button></div>`}</div></div>`;
       });
       updateBar();
     }
-
-    function upd(idx, d) {
-      cart[idx] = Math.max(0, (cart[idx] || 0) + d);
-      render();
-    }
-
+    function upd(idx, d) { cart[idx] = Math.max(0, (cart[idx] || 0) + d); render(); }
     function updateBar() {
       let count = 0, total = 0;
       shop.items.forEach((it, idx) => { if (cart[idx]) { count += cart[idx]; total += cart[idx] * it.price; } });
@@ -190,20 +158,13 @@
         document.getElementById("cartAction").textContent = "Order on WhatsApp →";
       }
     }
-
     function sendOrder() {
       let lines = [], total = 0;
-      shop.items.forEach((it, idx) => {
-        if (cart[idx]) { lines.push(`• ${it.name} x${cart[idx]} — ₹${it.price * cart[idx]}`); total += it.price * cart[idx]; }
-      });
-      const text = lines.length
-        ? `Hi ${shop.name}, I'd like to order:\n\n${lines.join("\n")}\n\nTotal: ₹${total}`
-        : `Hi ${shop.name}, checking your digital menu!`;
+      shop.items.forEach((it, idx) => { if (cart[idx]) { lines.push(`• ${it.name} x${cart[idx]} — ₹${it.price * cart[idx]}`); total += it.price * cart[idx]; } });
+      const text = lines.length ? `Hi ${shop.name}, I'd like to order:\n\n${lines.join("\n")}\n\nTotal: ₹${total}` : `Hi ${shop.name}, checking your digital menu!`;
       window.open(`https://wa.me/${shop.phone}?text=${encodeURIComponent(text)}`, "_blank");
     }
-
-    renderPills();
-    render();
+    renderPills(); render();
   </script>
 </body>
 </html>
